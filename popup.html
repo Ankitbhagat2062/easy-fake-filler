@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        width: 270px;
+        margin: 0;
+        padding: 16px;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        text-align: center;
+        color: #222;
+      }
+      h1 { font-size: 16px; margin: 0 0 12px; }
+      button {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #fff;
+        background: #6c4cf1;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover { background: #5a3be0; }
+      #ai { background: #138a5b; }
+      #ai:hover { background: #0f7049; }
+      button:disabled { background: #aaa; cursor: default; }
+      #message { min-height: 18px; margin: 6px 0 0; font-size: 13px; }
+      .hint { margin-top: 10px; font-size: 11px; color: #777; }
+      a { color: #5a3be0; font-size: 13px; cursor: pointer; text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <h1>Easy Fake Filler</h1>
+    <button id="fill">Fill with random fake data</button>
+    <button id="ai">Answer with AI</button>
+    <a id="settings">AI settings (paste your API key)</a>
+    <p id="message"></p>
+    <p class="hint">Shortcuts: Alt+Shift+F (random) &middot; Alt+Shift+A (AI)</p>
+    <script src="popup.js"></script>
+  </body>
+</html>

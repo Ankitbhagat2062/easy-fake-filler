@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Practice form for Easy Fake Filler</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 520px; margin: 30px auto; }
+      label { display: block; margin: 12px 0 4px; font-weight: 600; }
+      input[type=text], input[type=email], input[type=tel], input[type=password],
+      input[type=number], input[type=date], select, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+      .inline label { display: inline; font-weight: normal; margin-right: 12px; }
+      .q label, fieldset label { display: inline-block; font-weight: normal; margin-right: 14px; }
+      fieldset { margin-top: 14px; }
+    </style>
+  </head>
+  <body>
+    <h1>Practice form</h1>
+    <p>Click the Easy Fake Filler button (or press Alt+Shift+F) and watch this page fill itself.</p>
+    <form>
+      <label for="fn">First name</label><input id="fn" name="first_name" type="text" />
+      <label for="ln">Last name</label><input id="ln" name="last_name" type="text" />
+      <label for="em">Email</label><input id="em" name="email" type="email" />
+      <label for="ph">Phone</label><input id="ph" name="phone" type="tel" />
+      <label for="pw">Password</label><input id="pw" name="password" type="password" />
+      <label for="pw2">Confirm password</label><input id="pw2" name="password2" type="password" />
+      <label for="ag">Age</label><input id="ag" name="age" type="number" min="18" max="60" />
+      <label for="bd">Birthday</label><input id="bd" name="dob" type="date" />
+
+      <label for="co">Country</label>
+      <select id="co" name="country">
+        <option value="">-- Select a country --</option>
+        <option value="us">United States</option>
+        <option value="ca">Canada</option>
+        <option value="in">India</option>
+        <option value="au">Australia</option>
+      </select>
+
+      <label>Gender</label>
+      <div class="inline">
+        <input type="radio" id="g1" name="gender" value="f" /><label for="g1">Female</label>
+        <input type="radio" id="g2" name="gender" value="m" /><label for="g2">Male</label>
+        <input type="radio" id="g3" name="gender" value="o" /><label for="g3">Other</label>
+      </div>
+
+      <label>Hobbies</label>
+      <div class="inline">
+        <input type="checkbox" id="h1" name="hobby" /><label for="h1">Music</label>
+        <input type="checkbox" id="h2" name="hobby" /><label for="h2">Sports</label>
+        <input type="checkbox" id="h3" name="hobby" /><label for="h3">Reading</label>
+      </div>
+
+
+      <h2>Quiz and essay (try the AI button on these)</h2>
+
+      <div class="q">
+        <p>What is the capital of France?</p>
+        <label><input type="radio" name="capital" value="r" /> Rome</label>
+        <label><input type="radio" name="capital" value="p" /> Paris</label>
+        <label><input type="radio" name="capital" value="b" /> Berlin</label>
+      </div>
+
+      <label for="planet">Which planet is closest to the Sun?</label>
+      <select id="planet" name="planet">
+        <option value="">-- Select a planet --</option>
+        <option value="venus">Venus</option>
+        <option value="mercury">Mercury</option>
+        <option value="mars">Mars</option>
+      </select>
+
+      <fieldset>
+        <legend>Select all the prime numbers</legend>
+        <label><input type="checkbox" name="prime" value="2" /> 2</label>
+        <label><input type="checkbox" name="prime" value="4" /> 4</label>
+        <label><input type="checkbox" name="prime" value="5" /> 5</label>
+        <label><input type="checkbox" name="prime" value="9" /> 9</label>
+      </fieldset>
+
+      <label for="essay">Explain what photosynthesis is and why it matters.</label>
+      <textarea id="essay" name="essay" rows="8"></textarea>
+
+      <label for="short">Short summary (max 120 characters)</label>
+      <textarea id="short" name="short" rows="3" maxlength="120"></textarea>
+
+      <label for="cm">Comments</label><textarea id="cm" name="comments" rows="4"></textarea>
+
+      <p class="inline"><input type="checkbox" id="tc" name="terms" /><label for="tc">I agree to the terms and conditions</label></p>
+      <button type="submit">Submit</button>
+    </form>
+  </body>
+</html>

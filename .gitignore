@@ -1,0 +1,19 @@
+# dependencies and build output
+node_modules/
+dist/
+desktop/inject/        # copied from the repo root by "npm run sync"
+desktop/assets/icon.png
+
+# secrets and personal data: never commit these
+.env
+*.env
+!.env.example
+results.jsonl
+
+# python / editor / OS noise
+__pycache__/
+venv/
+.venv/
+*.log
+.DS_Store
+Thumbs.db

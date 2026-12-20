@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Easy Fake Filler",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Fills forms with random fake data, or lets an AI (your own free API key) write the real answers, even long ones.",
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": [

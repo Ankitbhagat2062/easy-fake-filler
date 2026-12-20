@@ -7,6 +7,15 @@
 
   const { isVisible, isVisibleOrHasVisibleLabel, normalize, notify, setValue, SKIP_TYPES } = self.EFF;
 
+  // DESKTOP APP ADDITION: the app can ask for a small pause between fields,
+  // so the page fills in slowly like a person would (Settings > "Pause between fields").
+  const fieldDelay = Math.max(0, Number((self.__EFF_SETTINGS && self.__EFF_SETTINGS.fieldDelayMs) || 0));
+  async function pause(el) {
+    if (!fieldDelay) return;
+    try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { /* ignore */ }
+    await new Promise((resolve) => setTimeout(resolve, fieldDelay));
+  }
+
   const CONTROL_SELECTOR =
     "input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]), select, textarea";
 
@@ -108,6 +117,38 @@
     return normalize(el.value);
   }
 
+  // The question text printed ABOVE a field, outside its own label/wrapper. Example:
+  //   "1. Write about your education.  a) name, age  b) degree  c) job experience"
+  // followed by several boxes. Looks at the blocks just before the field (stopping at the
+  // previous field) and, if none, at the blocks before its wrapper.
+  // Returns { text, hitControl }: hitControl = "the previous thing above me is another field".
+  function stemAbove(el) {
+    const own = new Set(el.labels ? Array.from(el.labels) : []);
+    let unit = el;
+    for (let i = 0; i < 6; i++) {
+      const parent = unit.parentElement;
+      if (!parent || parent === document.body || parent.querySelectorAll(CONTROL_SELECTOR).length > 1) break;
+      unit = parent;
+    }
+    const parts = [];
+    let total = 0;
+    let hitControl = false;
+    let node = unit;
+    for (let level = 0; node && node !== document.body && level < 4; level++, node = node.parentElement) {
+      for (let sib = node.previousElementSibling; sib; sib = sib.previousElementSibling) {
+        if (own.has(sib) || sib.contains(el)) continue;
+        if (sib.matches("script,style,noscript,nav,footer,aside")) continue;
+        if (sib.matches(CONTROL_SELECTOR) || sib.querySelector(CONTROL_SELECTOR)) { hitControl = true; break; }
+        if (sib.tagName === "LABEL" && sib.control) { hitControl = true; break; }
+        const text = visibleText(sib, 500);
+        if (text.length >= 2) { parts.unshift(text); total += text.length; }
+        if (total >= 500) break;
+      }
+      if (hitControl || parts.length) break;
+    }
+    return { text: normalize(parts.join(" ")).slice(-500), hitControl };
+  }
+
   function groupQuestion(controls, optionTexts) {
     const fieldset = controls[0].closest("fieldset");
     const legend = fieldset && fieldset.querySelector("legend");
@@ -192,6 +233,20 @@
         group.question = groupQuestion(group.controls, group.options);
       }
     }
+    // Boxes that sit under one shared question get the same text ("stem") and the same group number.
+    let previousField = null;
+    let groupCount = 0;
+    for (const f of fields) {
+      const found = stemAbove(f.controls[0]);
+      if (found.text.length >= 8) {
+        f.stem = found.text;
+        f.group = ++groupCount;
+      } else if (found.hitControl && previousField && previousField.stem) {
+        f.stem = previousField.stem;
+        f.group = previousField.group;
+      }
+      previousField = f;
+    }
     fields.forEach((f, i) => (f.id = "f" + (i + 1)));
     return { fields, passwords };
   }
@@ -205,6 +260,7 @@
   // What we tell the AI about each (short) field.
   function describe(f) {
     const d = { id: f.id, kind: f.kind, question: f.question };
+    if (f.group) d.group = f.group;
     if (f.kind === "text") {
       d.type = f.type;
       if (FORMATS[f.type]) d.format = FORMATS[f.type];
@@ -343,17 +399,27 @@
 
     if (shortFields.length) {
       showToast("AI is reading the questions...", true);
-      const reply = await ask({ type: "ai-short", pageTitle: document.title, fields: shortFields.map(describe) });
+      const groups = {};
+      for (const f of shortFields) if (f.group) groups[f.group] = f.stem;
+      const reply = await ask({ type: "ai-short", pageTitle: document.title, fields: shortFields.map(describe), groups });
       if (!reply || !reply.ok) throw new Error((reply && reply.error) || "No reply from the extension.");
-      for (const f of shortFields) if (applyAnswer(f, reply.answers[f.id])) filled++;
+      for (const f of shortFields) {
+        if (applyAnswer(f, reply.answers[f.id])) filled++;
+        await pause(f.controls[0]);
+      }
     }
 
     // Long answers: one request each, so each one can be as long as it needs to be.
     for (let i = 0; i < longFields.length; i++) {
       const f = longFields[i];
       showToast("AI is writing long answer " + (i + 1) + " of " + longFields.length + "...", true);
+      // Every box under the same question (short or long), in page order.
+      const mates = f.group ? fields.filter((g) => g.group === f.group && g.widget === "text") : [];
       const reply = await ask({
         type: "ai-long", pageTitle: document.title, question: f.question.slice(0, 800),
+        stem: f.stem || "",
+        boxes: mates.length > 1 && mates.length <= 8 ? mates.map((g) => g.question.slice(0, 150)) : [],
+        boxNumber: mates.indexOf(f) + 1,
         placeholder: f.placeholder, maxLength: f.maxLength,
       });
       if (!reply || !reply.ok) {
@@ -365,6 +431,7 @@
       if (text) {
         setValue(f.controls[0], text);
         filled++;
+        await pause(f.controls[0]);
         if (reply.truncated) problems.push("One long answer hit the AI's length limit and may end early.");
       }
     }

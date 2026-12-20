@@ -172,6 +172,10 @@ const SYSTEM_PROMPT =
   "Knowledge or quiz questions get the correct answer. " +
   "Personal details (name, email, phone, address, ...) come from the user's 'About me' notes; " +
   "if the notes do not cover something, invent realistic fake data. " +
+  "The page title and any placeholder text are only background and may be unrelated or left over from another question: " +
+  "never take the topic of an answer from them. Answer exactly what the question text asks. " +
+  "When one question has several answer boxes (for example a) name b) degree c) job), give each box ONLY the part " +
+  "that its own label is for, and never repeat one box's answer in another box. " +
   "Reply with only what was asked for: no explanations, no extra commentary.";
 
 const LENGTH_STYLES = {
@@ -183,8 +187,17 @@ const LENGTH_STYLES = {
 
 function buildShortPrompt(s, msg) {
   return [
-    "Page title: " + (msg.pageTitle || "(none)"),
+    "Page title (background only): " + (msg.pageTitle || "(none)"),
     "About me: " + (s.aboutMe || "(none given)"),
+    "",
+    ...(msg.groups && Object.keys(msg.groups).length
+      ? [
+          "",
+          'Text printed on the page above the fields. A field with a "group" number belongs to the text with that number; several fields can share one group:',
+          JSON.stringify(msg.groups, null, 1),
+          'Fields of one group answer DIFFERENT parts of that text: give each field only the part its own question/label is for.',
+        ]
+      : []),
     "",
     "Fill in these form fields. Fields (JSON):",
     JSON.stringify(msg.fields, null, 1),
@@ -198,12 +211,22 @@ function buildShortPrompt(s, msg) {
 
 function buildLongPrompt(s, msg) {
   const lines = [
-    "Page title: " + (msg.pageTitle || "(none)"),
+    "Page title (background only): " + (msg.pageTitle || "(none)"),
     "About me: " + (s.aboutMe || "(none given)"),
     "",
-    "Question: " + msg.question,
   ];
-  if (msg.placeholder) lines.push("Placeholder hint: " + msg.placeholder);
+  if (msg.stem) lines.push("Question text printed on the page above this box: " + JSON.stringify(msg.stem));
+  if (msg.boxes && msg.boxes.length > 1) {
+    lines.push("That question has " + msg.boxes.length + " answer boxes:");
+    msg.boxes.forEach((label, i) => lines.push("  box " + (i + 1) + ": " + JSON.stringify(label)));
+    lines.push(
+      "You are writing box " + msg.boxNumber + " (" + JSON.stringify(msg.question) + "). " +
+        "Write ONLY the part of the question that this box is for. Do not answer the other boxes' parts here."
+    );
+  } else {
+    lines.push("Label of this box: " + msg.question);
+  }
+  if (msg.placeholder) lines.push("Placeholder (only a format hint from the page author; it may be generic or unrelated, so never take your topic from it): " + msg.placeholder);
   lines.push("", "Write the answer to type into this text box.", LENGTH_STYLES[s.longStyle] || LENGTH_STYLES.detailed);
   if (msg.maxLength > 0) lines.push("Hard limit: at most " + msg.maxLength + " characters in total.");
   lines.push(

@@ -1,0 +1,118 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'" />
+    <title>Easy Fake Filler - Settings</title>
+    <style>
+      body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; padding: 24px 28px 40px; color: #222; background: #fff; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      h2 { font-size: 15px; margin: 30px 0 0; padding-top: 14px; border-top: 1px solid #e6e1fb; color: #3b2a99; }
+      label { display: block; margin: 14px 0 4px; font-weight: 600; font-size: 14px; }
+      label.check { display: flex; gap: 8px; align-items: center; font-weight: 500; margin: 12px 0 0; }
+      .help { font-size: 12.5px; color: #666; margin: 3px 0 0; }
+      input[type=text], input[type=password], input[type=number], select, textarea { width: 100%; padding: 8px; font-size: 14px; box-sizing: border-box; font-family: inherit; }
+      textarea { min-height: 84px; }
+      .row { display: flex; gap: 8px; }
+      .row input { flex: 1; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      button { padding: 9px 16px; font-size: 14px; font-weight: 600; border: 0; border-radius: 8px; cursor: pointer; background: #6c4cf1; color: #fff; font-family: inherit; }
+      button.secondary { background: #e7e2fd; color: #3b2a99; }
+      button:disabled { opacity: .6; cursor: default; }
+      .buttons { margin-top: 26px; display: flex; gap: 10px; }
+      #status { margin-top: 14px; font-size: 14px; min-height: 20px; white-space: pre-wrap; }
+      .ok { color: #137333; } .bad { color: #b3261e; }
+      .box { background: #f4f1ff; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-top: 12px; }
+      a { color: #5a3be0; cursor: pointer; text-decoration: underline; }
+      details { margin-top: 10px; }
+      summary { cursor: pointer; font-size: 13px; color: #3b2a99; }
+    </style>
+  </head>
+  <body>
+    <h1>Easy Fake Filler</h1>
+    <p class="help">Open a form in the Easy Fake Filler browser, then press your key. The AI reads the questions and fills them in.</p>
+
+    <h2>The AI</h2>
+    <label for="provider">Which AI company?</label>
+    <select id="provider"></select>
+    <p class="help"><a id="keyLink">Get a free key here</a> (log in, click "Create API key", copy it).</p>
+
+    <label for="apiKey">Paste your API key</label>
+    <div class="row">
+      <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza... or gsk_... or sk-..." />
+      <button class="secondary" id="toggleKey" type="button">Show</button>
+    </div>
+
+    <div id="baseUrlRow" hidden>
+      <label for="baseUrl">Web address of the service (base URL)</label>
+      <input id="baseUrl" type="text" placeholder="https://api.example.com/v1" />
+    </div>
+
+    <label for="model">Model</label>
+    <div class="row">
+      <input id="model" type="text" list="modelList" autocomplete="off" spellcheck="false" />
+      <button class="secondary" id="loadModels" type="button">Load models</button>
+    </div>
+    <datalist id="modelList"></datalist>
+    <p class="help">Leave it as it is. If you see "model not found", click "Load models" and pick one.</p>
+
+    <label for="aboutMe">About me (optional)</label>
+    <textarea id="aboutMe" placeholder="Example: I am Sam Rai, a 3rd year BCA student at ABC College. Email sam@example.com, phone 9800000000, I live in Springfield."></textarea>
+    <p class="help">Used for personal questions (name, email, address...). Without it, the AI makes up fake details.</p>
+
+    <label for="longStyle">Length of long answers</label>
+    <select id="longStyle">
+      <option value="short">Short (2 to 3 sentences)</option>
+      <option value="medium">Medium (one paragraph)</option>
+      <option value="detailed">Detailed (several paragraphs)</option>
+    </select>
+
+    <h2>The fill key and timing</h2>
+    <div class="two">
+      <div>
+        <label for="hotkey">Key that starts the AI fill</label>
+        <select id="hotkey"></select>
+      </div>
+      <div>
+        <label for="startDelaySec">Wait after pressing (seconds)</label>
+        <input id="startDelaySec" type="number" min="0" max="60" step="1" />
+      </div>
+    </div>
+    <label for="fieldDelayMs">Pause between fields (milliseconds)</label>
+    <input id="fieldDelayMs" type="number" min="0" max="10000" step="100" />
+    <p class="help">0 = as fast as possible. Try 600 to watch it fill one field at a time, like a person typing.</p>
+    <label class="check" id="capsRow"><input id="keepCapsOff" type="checkbox" /> Stop CapsLock from really turning on capital letters when I use it as the fill key</label>
+    <p class="help">The key only works as the fill button while your cursor is on a web page in the Easy Fake Filler browser. Everywhere else it behaves normally.</p>
+    <p class="help bad" id="hotkeyWarn" hidden>The key listener could not start on this computer, so the key will not work. You can still use the tray menu: "Fill this page with AI now".</p>
+
+    <h2>The browser</h2>
+    <label class="check"><input id="openChromeOnStart" type="checkbox" /> Open the browser when this app starts</label>
+    <label class="check"><input id="autoStart" type="checkbox" /> Start this app when Windows starts</label>
+    <details>
+      <summary>Advanced</summary>
+      <label for="chromePath">Browser program (leave empty to find Chrome or Edge automatically)</label>
+      <div class="row">
+        <input id="chromePath" type="text" placeholder="C:\Program Files\Google\Chrome\Application\chrome.exe" />
+        <button class="secondary" id="pickBrowser" type="button">Browse...</button>
+      </div>
+      <p class="help" id="browserFound"></p>
+      <label for="debugPort">Control port</label>
+      <input id="debugPort" type="number" min="1024" max="65535" />
+      <p class="help">Only change this if another program already uses port 9333.</p>
+    </details>
+
+    <div class="buttons">
+      <button id="save" type="button">Save</button>
+      <button id="test" class="secondary" type="button">Save and test my key</button>
+    </div>
+    <div id="status"></div>
+
+    <div class="box">
+      <b>Privacy:</b> your key is saved only on this computer (protected by Windows) and is sent only to the AI company you chose.
+      The questions on the page and your "About me" text are sent to that company to get answers. Free plans may use what you send,
+      so do not put private information in "About me".
+    </div>
+
+    <script src="settings.js"></script>
+  </body>
+</html>

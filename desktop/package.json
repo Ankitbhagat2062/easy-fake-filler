@@ -1,0 +1,73 @@
+{
+  "name": "easy-fake-filler-desktop",
+  "version": "1.0.2",
+  "description": "Easy Fake Filler for Windows: press a key and AI fills the form in your browser.",
+  "main": "main.js",
+  "author": "Ankitbhagat2062",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-inject.js",
+    "prestart": "npm run sync",
+    "start": "electron .",
+    "prebuild": "npm run sync",
+    "build": "electron-builder --win --x64",
+    "pretest": "npm run sync",
+    "test": "node test/pipeline.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.3.0",
+    "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.ankitbhagat.easyfakefiller",
+    "productName": "Easy Fake Filler",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "inject/**",
+      "renderer/**",
+      "assets/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/node_modules/uiohook-napi/**"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "runAfterFinish": true,
+      "artifactName": "Easy-Fake-Filler-Setup-${version}.${ext}"
+    },
+    "npmRebuild": false,
+    "portable": {
+      "artifactName": "Easy-Fake-Filler-Portable-${version}.${ext}"
+    },
+    "compression": "normal"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ankitbhagat2062/easy-fake-filler.git",
+    "directory": "desktop"
+  },
+  "homepage": "https://github.com/Ankitbhagat2062/easy-fake-filler#readme",
+  "bugs": {
+    "url": "https://github.com/Ankitbhagat2062/easy-fake-filler/issues"
+  }
+}

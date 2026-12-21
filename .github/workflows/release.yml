@@ -1,0 +1,87 @@
+# Publishes GitHub releases automatically.
+#
+# How it works: every file docs/release-notes/vX.Y.Z.md is one release. When such a file (or this workflow)
+# is pushed to main, any version that has no release yet gets one, with the Chrome extension zip attached.
+# The Windows app (installer, portable .exe, SHA256SUMS.txt) is then built and attached to the release
+# of the version in manifest.json. Releases that already exist are left alone, so re-running is safe.
+#
+# An older version can be released from an exact commit: start its notes file with
+#   <!-- target: <commit sha> -->
+name: Release
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/release-notes/**"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  releases:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.head.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: head
+        run: echo "tag=v$(node -p "require('./manifest.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Create missing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_tag="${{ steps.head.outputs.tag }}"
+          for notes in $(ls docs/release-notes/v*.md | sort -V); do
+            tag=$(basename "$notes" .md)
+            version=${tag#v}
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag already has a release, skipping"
+              continue
+            fi
+            target=$(grep -oE '<!-- target: [0-9a-f]{7,40}' "$notes" | head -1 | sed 's/.*target: //' || true)
+            target=${target:-$GITHUB_SHA}
+            extra=$(git ls-tree --name-only "$target" LICENSE || true)
+            zip="easy-fake-filler-extension-$version.zip"
+            git archive --format=zip -o "$zip" "$target" manifest.json background.js common.js filler.js ai-filler.js providers.js popup.html popup.js options.html options.js icons $extra
+            latest="--latest=false"
+            if [ "$tag" = "$head_tag" ]; then latest="--latest"; fi
+            echo "Creating release $tag from $target"
+            gh release create "$tag" "$zip" --target "$target" --title "Easy Fake Filler $version" --notes-file "$notes" $latest
+          done
+
+  windows-app:
+    needs: releases
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build -- --publish never
+      - name: Make SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          Get-ChildItem dist -Filter *.exe | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          } | Out-File -Encoding ascii dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Easy-Fake-Filler-Windows
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/SHA256SUMS.txt
+      - name: Attach to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ needs.releases.outputs.tag }}" dist/*.exe dist/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"

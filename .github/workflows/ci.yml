@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          for f in *.js desktop/main.js desktop/preload.js desktop/src/*.js desktop/renderer/*.js desktop/scripts/*.js; do
+            node --check "$f"
+          done
+      - name: Check the extension manifest
+        run: node -e "const m=require('./manifest.json'); if (m.manifest_version !== 3) process.exit(1); console.log('manifest ok, version', m.version)"
+      - name: Extension and desktop versions must match
+        run: |
+          node -e "
+          const a = require('./manifest.json').version, b = require('./desktop/package.json').version;
+          if (a !== b) { console.error('Version mismatch: manifest.json ' + a + ' vs desktop/package.json ' + b); process.exit(1); }
+          console.log('versions match:', a);"
+      - name: No secrets or personal data tracked
+        run: |
+          if git ls-files | grep -E '(^|/)(\.env|results\.jsonl)$'; then echo "Remove these files from Git"; exit 1; fi

@@ -6,11 +6,11 @@ An AI assistant that fills web forms for you: it reads each question on the page
 
 **Two versions, same brain**
 - **Chrome extension**: click the icon (or `Alt+Shift+A`) on any page.
-- **Windows desktop app**: press **CapsLock** in the app's browser. Settings include wait time and a pause between fields.
+- **Desktop app for Windows, macOS and Linux**: press **CapsLock** (Mac: **F9**) in the app's browser. Settings include wait time, pause between fields and the popup style.
 
 **Start here**
 - [Getting Started](Getting-Started.md): install and first fill in 5 minutes
-- [Windows App](Windows-App.md) and [Chrome Extension](Chrome-Extension.md)
+- [Desktop App](Windows-App.md) and [Chrome Extension](Chrome-Extension.md)
 - [Choosing an AI Provider](Choosing-an-AI-Provider.md): where to get a free key
 - [Troubleshooting](Troubleshooting.md) and [FAQ](FAQ.md)
 - [How It Works](How-It-Works.md): what happens when you press the key

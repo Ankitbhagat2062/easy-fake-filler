@@ -1,6 +1,6 @@
 # Third-party notices
 
-Easy Fake Filler itself is released under the [MIT license](LICENSE). The Windows desktop app bundles the following open-source software. Each is used under its own license; the full license texts ship with the software (the Electron and Chromium licenses are included next to the `.exe` as `LICENSE.electron.txt` and `LICENSES.chromium.html`).
+Easy Fake Filler itself is released under the [MIT license](LICENSE). The desktop app (Windows, macOS, Linux) bundles the following open-source software. Each is used under its own license; the full license texts ship with the software (the Electron and Chromium licenses are included next to the `.exe` as `LICENSE.electron.txt` and `LICENSES.chromium.html`).
 
 ## Bundled runtime
 

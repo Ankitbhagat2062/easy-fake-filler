@@ -19,23 +19,11 @@
   const CONTROL_SELECTOR =
     "input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]), select, textarea";
 
-  /* ================= a little message box in the page corner ================= */
+  /* ================= progress popup: see popup() in common.js ================= */
 
-  function showToast(text, keepOpen) {
-    let box = document.getElementById("__easy_fake_filler_toast");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "__easy_fake_filler_toast";
-      box.style.cssText =
-        "position:fixed;z-index:2147483647;right:16px;bottom:16px;max-width:320px;padding:10px 14px;" +
-        "background:#2d2250;color:#fff;font:14px system-ui,sans-serif;border-radius:10px;" +
-        "box-shadow:0 4px 14px rgba(0,0,0,.3);line-height:1.35;";
-      document.documentElement.appendChild(box);
-    }
-    box.textContent = text;
-    clearTimeout(box.__timer);
-    if (!keepOpen) box.__timer = setTimeout(() => box.remove(), 8000);
-  }
+  await self.EFF.loadPopupStyle();
+  const showToast = (text, keepOpen) => self.EFF.popup(text, keepOpen ? "working" : "done");
+  const showError = (text) => self.EFF.popup(text, "error");
 
   /* ================= reading the text around a field ================= */
 
@@ -388,7 +376,7 @@
   try {
     const { fields, passwords } = collectFields();
     if (!fields.length && !passwords.length) {
-      showToast("Easy Fake Filler: I couldn't find any form fields on this page.");
+      showError("Easy Fake Filler: I couldn't find any form fields on this page.");
       return { ok: true, filled: 0, total: 0, problems: [] };
     }
 
@@ -452,7 +440,7 @@
   } catch (error) {
     let message = (error && error.message) || String(error);
     if (/context invalidated/i.test(message)) message = "The extension was updated. Please reload this page and try again.";
-    showToast("Easy Fake Filler: " + message);
+    showError("Easy Fake Filler: " + message);
     return { ok: false, error: message };
   }
 })();

@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const DEFAULTS = { provider: "gemini", apiKey: "", model: "", baseUrl: "", aboutMe: "", longStyle: "detailed" };
+const DEFAULTS = { provider: "gemini", apiKey: "", model: "", baseUrl: "", aboutMe: "", longStyle: "detailed", popupStyle: "full" };
 
 function say(text, good) {
   $("status").textContent = text;
@@ -50,6 +50,7 @@ async function save() {
     baseUrl: $("baseUrl").value.trim(),
     aboutMe: $("aboutMe").value.trim(),
     longStyle: $("longStyle").value,
+    popupStyle: $("popupStyle").value,
   });
   return true;
 }

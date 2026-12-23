@@ -14,6 +14,12 @@
 
 **"The browser is not open" / port problems**: choose **Open browser** from the tray menu. If port 9333 is used by another program, change **Control port** in Settings > Advanced.
 
+**macOS: the fill key does nothing / "app is damaged"**: allow the app under System Settings > Privacy & Security > Accessibility and Input Monitoring, then restart it. For "damaged", run `xattr -dr com.apple.quarantine "/Applications/Easy Fake Filler.app"` once, or right-click the app > Open.
+
+**Linux: no tray icon / the AppImage will not start**: on GNOME install an AppIndicator extension, or just start the app again to open Settings. If the AppImage fails with a sandbox error, run it as `./Easy-Fake-Filler-<version>-linux-x86_64.AppImage --no-sandbox`. Snap-installed Chromium may refuse a separate profile: use Chrome, Edge or the `.deb`/apt Chromium instead.
+
+**No popup appears**: check the **Popup on the page** setting (it may be set to none). With the dot, click it to read the message. Problems still show as a system notification.
+
 **"Windows protected your PC"**: the app is not code-signed. Click **More info**, then **Run anyway**. Verify the file with `SHA256SUMS.txt` if you want.
 
 **Nothing was filled / "found no fields"**: the form may be inside a cross-origin iframe, or the page loads its form late. Scroll so the questions are visible and try again. The extension cannot run on `chrome://` pages.

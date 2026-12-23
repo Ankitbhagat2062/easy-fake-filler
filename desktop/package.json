@@ -1,7 +1,7 @@
 {
   "name": "easy-fake-filler-desktop",
-  "version": "1.0.2",
-  "description": "Easy Fake Filler for Windows: press a key and AI fills the form in your browser.",
+  "version": "1.0.3",
+  "description": "Easy Fake Filler for Windows, macOS and Linux: press a key and AI fills the form in your browser.",
   "main": "main.js",
   "author": "Ankitbhagat2062",
   "license": "MIT",
@@ -11,9 +11,12 @@
     "prestart": "npm run sync",
     "start": "electron .",
     "prebuild": "npm run sync",
-    "build": "electron-builder --win --x64",
+    "build": "electron-builder",
     "pretest": "npm run sync",
-    "test": "node test/pipeline.js"
+    "test": "node test/pipeline.js",
+    "build:win": "npm run sync && electron-builder --win --x64",
+    "build:mac": "npm run sync && electron-builder --mac --x64 --arm64",
+    "build:linux": "npm run sync && electron-builder --linux --x64"
   },
   "dependencies": {
     "puppeteer-core": "^26.3.0",
@@ -59,7 +62,27 @@
     "portable": {
       "artifactName": "Easy-Fake-Filler-Portable-${version}.${ext}"
     },
-    "compression": "normal"
+    "compression": "normal",
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity",
+      "artifactName": "Easy-Fake-Filler-${version}-mac-${arch}.${ext}",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "synopsis": "AI form filler",
+      "maintainer": "Ankitbhagat2062 <ankitbhagat2062@users.noreply.github.com>",
+      "artifactName": "Easy-Fake-Filler-${version}-linux-${arch}.${ext}"
+    }
   },
   "repository": {
     "type": "git",

@@ -13,7 +13,7 @@
 Change the shortcuts at `chrome://extensions/shortcuts`.
 
 ## Settings
-Click the icon, then **AI settings**: provider, key, model, **About me**, answer length. For a custom provider Chrome asks permission to contact its address.
+Click the icon, then **AI settings**: provider, key, model, **About me**, answer length, and the **popup on the page** (message box, small colour-changing dot, or none). For a custom provider Chrome asks permission to contact its address.
 
 ## Updating
 Unzip the new version over the old folder (or replace the folder) and press the reload button on the extension's card at `chrome://extensions`.

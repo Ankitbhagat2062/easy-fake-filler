@@ -1,9 +1,9 @@
-// Easy Fake Filler for Windows
-// Lives in the tray. Opens your browser, listens for the hotkey, and fills the page with AI.
+// Easy Fake Filler desktop app (Windows, macOS, Linux)
+// Lives in the tray / menu bar. Opens your browser, listens for the hotkey, and fills the page with AI.
 "use strict";
 const path = require("path");
 const {
-  app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, Notification, shell, dialog, safeStorage,
+  app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, Notification, shell, dialog, safeStorage, systemPreferences,
 } = require("electron");
 
 const PROVIDERS = require("./src/providers");
@@ -15,12 +15,17 @@ const { createHotkey, HOTKEYS } = require("./src/hotkey");
 
 app.setAppUserModelId("com.ankitbhagat.easyfakefiller");
 
+// The AppImage cannot use Chromium's sandbox helper on some Linux systems (for example Ubuntu 24.04).
+// This app only shows its own settings page, so it is safe to run without it there.
+if (process.platform === "linux" && process.env.APPIMAGE) app.commandLine.appendSwitch("no-sandbox");
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
   process.exit(0);
 }
 
 let store, filler, hotkey, tray, settingsWin;
+let readyAt = 0;
 
 const settings = () => store.get();
 const profileDir = () => path.join(app.getPath("userData"), "browser-profile");
@@ -47,7 +52,12 @@ async function openBrowser(quiet) {
 /* ---------------- filling ---------------- */
 
 function showResult(result) {
-  if (result && result.message) notify(result.message);
+  if (!result) return;
+  const text = result.message || (result.report && result.report.ok === false ? result.report.error : "");
+  if (!text) return;
+  // With the "full" popup the page already shows the message; otherwise tell the person with a system notification.
+  if (settings().popupStyle === "full" && result.onPage) return;
+  notify(text);
 }
 
 // Called by the hotkey. Answers true as soon as it knows the key press is ours.
@@ -79,10 +89,12 @@ function buildMenu() {
     { type: "separator" },
     { label: hotkey && hotkey.available ? "Press " + s.hotkey + " in the browser to fill with AI" : "Hotkey not available on this computer", enabled: false },
     { label: "Settings...", click: openSettings },
-    {
-      label: "Start with Windows", type: "checkbox", checked: !!s.autoStart,
-      click: (item) => { store.set({ autoStart: item.checked }); applyAutoStart(); },
-    },
+    ...(process.platform === "linux"
+      ? []
+      : [{
+          label: process.platform === "win32" ? "Start with Windows" : "Start when I log in", type: "checkbox", checked: !!s.autoStart,
+          click: (item) => { store.set({ autoStart: item.checked }); applyAutoStart(); },
+        }]),
     { type: "separator" },
     { label: "Quit", click: () => app.quit() },
   ]);
@@ -95,7 +107,7 @@ function refreshTray() {
 }
 
 function applyAutoStart() {
-  if (!app.isPackaged) return; // do not register the development copy
+  if (!app.isPackaged || process.platform === "linux") return; // do not register the development copy; Linux has no such setting
   app.setLoginItemSettings({ openAtLogin: !!settings().autoStart });
 }
 
@@ -130,6 +142,7 @@ ipcMain.handle("settings:load", () => ({
   hotkeys: HOTKEYS,
   browserFound: findBrowser(settings().chromePath),
   hotkeyAvailable: hotkey ? hotkey.available : false,
+  platform: process.platform,
 }));
 ipcMain.handle("settings:save", (e, incoming) => { saveSettings(incoming); return { ok: true }; });
 ipcMain.handle("settings:test", async (e, incoming) => {
@@ -143,7 +156,8 @@ ipcMain.handle("settings:open-key-page", (e, provider) => {
 });
 ipcMain.handle("settings:pick-browser", async () => {
   const result = await dialog.showOpenDialog(settingsWin, {
-    title: "Pick chrome.exe or msedge.exe", properties: ["openFile"], filters: [{ name: "Programs", extensions: ["exe"] }],
+    title: "Pick your Chrome, Edge or Chromium program", properties: ["openFile"],
+    ...(process.platform === "win32" ? { filters: [{ name: "Programs", extensions: ["exe"] }] } : {}),
   });
   return result.canceled ? "" : result.filePaths[0];
 });
@@ -152,18 +166,26 @@ ipcMain.handle("settings:pick-browser", async () => {
 
 app.on("window-all-closed", () => { /* stay alive in the tray */ });
 app.on("second-instance", () => openSettings());
+app.on("activate", () => { if (app.isReady() && Date.now() - readyAt > 3000) openSettings(); }); // macOS: click on the Dock icon
 app.on("will-quit", () => {
   if (hotkey) hotkey.stop();
   if (filler) filler.disconnect();
 });
 
 app.whenReady().then(async () => {
+  readyAt = Date.now();
   store = createStore(app.getPath("userData"), safeStorage);
   ai.setSettingsSource(async () => store.get());
   filler = new Filler({ getSettings: settings, say: notify });
   hotkey = createHotkey({ getSettings: settings, onPress: hotkeyPressed });
-  const hotkeyOk = hotkey.start();
-  if (!hotkeyOk) console.warn("Hotkey could not start:", hotkey.loadError && hotkey.loadError.message);
+  // macOS only lets an app listen for keys after the person allows it (this shows the system prompt).
+  const macAllowed = process.platform !== "darwin" || systemPreferences.isTrustedAccessibilityClient(true);
+  const hotkeyOk = macAllowed && hotkey.start();
+  if (!macAllowed) {
+    notify("To use the fill key, allow Easy Fake Filler in System Settings > Privacy & Security > Accessibility (and Input Monitoring), then restart the app. The menu bar icon works meanwhile.");
+  } else if (!hotkeyOk) {
+    console.warn("Hotkey could not start:", hotkey.loadError && hotkey.loadError.message);
+  }
 
   const icon = nativeImage.createFromPath(path.join(__dirname, "assets", "icon.png")).resize({ width: 16, height: 16 });
   tray = new Tray(icon);

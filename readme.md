@@ -8,14 +8,14 @@ An AI assistant for filling in web forms. Save your details once, and it reads e
 
 It comes in two forms, with the same brain:
 
-| | Chrome extension | Windows desktop app |
+| | Chrome extension | Desktop app (Windows, macOS, Linux) |
 |---|---|---|
 | Best for | Everyday use inside Chrome | One key press, no clicking |
-| Start a fill | Click the icon, or `Alt+Shift+A` | Press **CapsLock** (or another key you pick) |
-| Settings | Options page | Settings window with timing controls (wait before starting, pause between fields) |
-| Get it | [Releases](https://github.com/Ankitbhagat2062/easy-fake-filler/releases/latest) or load this folder | [Releases](https://github.com/Ankitbhagat2062/easy-fake-filler/releases/latest) (`Setup` or `Portable` .exe) |
+| Start a fill | Click the icon, or `Alt+Shift+A` | Press **CapsLock** (on a Mac: **F9**), or another key you pick |
+| Settings | Options page | Settings window with timing controls (wait before starting, pause between fields) and popup style |
+| Get it | [Releases](https://github.com/Ankitbhagat2062/easy-fake-filler/releases/latest) or load this folder | [Releases](https://github.com/Ankitbhagat2062/easy-fake-filler/releases/latest): Windows `.exe`, macOS `.dmg`, Linux `.AppImage` / `.deb` |
 
-Current version: **1.0.2**. See the [changelog](CHANGELOG.md).
+Current version: **1.0.3**. See the [changelog](CHANGELOG.md).
 
 ## What it can do
 
@@ -25,16 +25,24 @@ Current version: **1.0.2**. See the [changelog](CHANGELOG.md).
 - Use an optional **"About me"** text for personal questions (name, email, address). Without it, the AI makes up plausible fake details.
 - Choose how long the long answers should be: short, medium or detailed.
 - **Password boxes are never sent to the AI.** A random password is generated on your computer and typed in (the same one in every password box on the page, so "confirm password" matches). It is not saved anywhere, so **write it down before you submit a sign-up form**, or type your own.
+- Choose the **popup** on the page: a message box that says what the AI is doing, a small dot that changes colour while it works (green when done), or no popup.
 - Fill everything with **random fake data** (names, emails, phone numbers) for testing forms.
 
 ## Install
 
-### Windows desktop app
+### Desktop app (Windows, macOS, Linux)
 
-1. Download `Easy-Fake-Filler-Setup-<version>.exe` (installer) or `Easy-Fake-Filler-Portable-<version>.exe` (no install) from the [latest release](https://github.com/Ankitbhagat2062/easy-fake-filler/releases/latest).
-2. Run it. The first time, Windows may show **"Windows protected your PC"** because the app is not code-signed. Click **More info**, then **Run anyway**. You can compare the file with `SHA256SUMS.txt` from the release, or [build it yourself](#build-from-source).
+1. Download the file for your system from the [latest release](https://github.com/Ankitbhagat2062/easy-fake-filler/releases/latest):
+   - **Windows:** `Easy-Fake-Filler-Setup-<version>.exe` (installer) or `Easy-Fake-Filler-Portable-<version>.exe` (no install).
+   - **macOS:** `Easy-Fake-Filler-<version>-mac-arm64.dmg` (Apple Silicon: M1, M2, M3...) or `-mac-x64.dmg` (Intel).
+   - **Linux:** `Easy-Fake-Filler-<version>-linux-x86_64.AppImage` (make it executable, then run it) or `Easy-Fake-Filler-<version>-linux-amd64.deb` (`sudo apt install ./file.deb`).
+2. Run it. The app is not code-signed, so your system warns the first time:
+   - **Windows:** "Windows protected your PC" > **More info** > **Run anyway**.
+   - **macOS:** drag the app to Applications, then **right-click it > Open > Open**. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine "/Applications/Easy Fake Filler.app"` in Terminal once. For the fill key, allow the app under **System Settings > Privacy & Security > Accessibility** and **Input Monitoring**, then restart it.
+   - **Linux:** nothing to click. Without a tray on your desktop (for example GNOME), start the app again to open its settings.
+   You can compare any download with `SHA256SUMS.txt` from the release, or [build it yourself](#build-from-source).
 3. Settings opens. Choose an AI company, paste your key, click **Save and test my key**.
-4. Use the browser window the app opened (your normal Chrome or Edge with its own profile, so log in to your sites once). Open a form, click on the page once, press **CapsLock**.
+4. Use the browser window the app opened (your normal Chrome, Edge or Chromium with its own profile, so log in to your sites once). Open a form, click on the page once, press the fill key (**CapsLock** by default, **F9** on a Mac).
 
 More details: [desktop/README.md](desktop/README.md).
 
@@ -54,7 +62,7 @@ More details: [desktop/README.md](desktop/README.md).
 
 ## Privacy in short
 
-- Your key stays on your computer and is sent **only** to the AI company you chose. The extension stores it in Chrome's local extension storage; the desktop app encrypts it with Windows.
+- Your key stays on your computer and is sent **only** to the AI company you chose. The extension stores it in Chrome's local extension storage; the desktop app encrypts it with your system (Windows, macOS Keychain, Linux secret service) when available.
 - To get answers, the **questions on the page** and your **"About me"** text are sent to that AI company. Free plans may use submitted data, so keep private information out.
 - There is no analytics, no tracking and no server run by this project.
 
@@ -68,7 +76,8 @@ This tool is for saving time on forms you are allowed to fill with automation: s
 
 - **1.0.1 and earlier: merged questions.** When one question was split across several boxes (for example "a) name and age, b) degree, c) job experience"), the AI only saw each box's short label and the page title. It sometimes answered something unrelated, such as the page's topic, or repeated the same answer in every box. Single questions and multiple choice worked fine. **Fixed in 1.0.2**: the AI now also receives the full question text printed above the boxes, the list of boxes, and which box it is answering. Please [open an issue](https://github.com/Ankitbhagat2062/easy-fake-filler/issues/new/choose) if you find a layout that still goes wrong, ideally with the page's HTML around the boxes.
 - Very unusual page layouts (answers drawn on a canvas, or inside a cross-origin iframe) cannot be read.
-- The Windows app is unsigned, so Windows SmartScreen warns on first run.
+- The desktop app is unsigned, so Windows SmartScreen and macOS Gatekeeper warn on first run. The macOS and Linux builds are new in 1.0.3 and have had little real-world testing.
+- On Linux with Wayland the fill key can only see keys typed into the browser if it runs through XWayland (the app asks for that); the tray menu always works.
 - Free AI models can be slow, rate-limited, or wrong.
 
 More guides (settings, troubleshooting, FAQ, how it works): [docs/wiki](docs/wiki/Home.md). Release notes for every version: [docs/release-notes](docs/release-notes).
@@ -77,23 +86,23 @@ More guides (settings, troubleshooting, FAQ, how it works): [docs/wiki](docs/wik
 
 Extension: no build step. Load the repository folder in Chrome as described above.
 
-Desktop app (Windows, Node.js 22 or newer):
+Desktop app (any system, Node.js 22 or newer):
 
 ```sh
 cd desktop
 npm install
 npm start          # run it
-npm run build      # makes the installer and the portable .exe in desktop/dist
+npm run build:win    # or build:mac / build:linux (each needs that system); output in desktop/dist
 ```
 
-You can also let GitHub build it: the release workflow builds the Windows app for every release.
+You can also let GitHub build it: the release workflow builds the app for Windows, macOS and Linux for every release.
 
 ## Project layout
 
 ```
 manifest.json, background.js, popup.*, options.*   Chrome extension
 common.js, filler.js, ai-filler.js, providers.js   page scripts shared by the extension and the desktop app
-desktop/                                           Windows app (Electron)
+desktop/                                           desktop app for Windows, macOS, Linux (Electron)
 practice-form.html                                 a form to try things on
 docs/                                              images, guides and release notes
 ```
@@ -104,6 +113,6 @@ Bug reports, test pages and pull requests are welcome. Start with [CONTRIBUTING.
 
 ## License
 
-[MIT](LICENSE) © 2026 Ankitbhagat2062. Third-party software included in the Windows app is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE) © 2026 Ankitbhagat2062. Third-party software included in the desktop app is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 The idea of one-click form filling was inspired by the open-source [Fake Filler](https://github.com/FakeFiller/fake-filler-extension) extension (MIT). Easy Fake Filler is an independent project and is not affiliated with it.

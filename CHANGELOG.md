@@ -2,6 +2,20 @@
 
 All notable changes to this project are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-22
+
+### Added
+- **Popup style setting.** Choose what the page shows while the AI works: a **message box** (as before), a **small dot** that changes colour (red, blue, pink, orange, purple, teal) while the AI works, turns green when done and shows a red "!" on a problem (click it to read the message), or **no popup**. In the desktop app it is in Settings with a live preview; in the Chrome extension it is on the settings page.
+- **macOS and Linux builds** of the desktop app: `.dmg` (Apple Silicon and Intel), `.zip`, `.AppImage` and `.deb`, built next to the Windows installers by GitHub Actions for every release, with one `SHA256SUMS.txt`.
+- When the popup is a dot or off, problems are shown as a system notification so they are never silent.
+
+### Changed
+- The desktop app finds Chrome, Edge, Chromium and Brave on Windows, macOS and Linux. On macOS the default fill key is F9 (CapsLock does not report normally there); the app asks for the Accessibility permission it needs. "Start with Windows" is "Start when I log in" on macOS and hidden on Linux.
+- The settings file is readable only by you (mode 600).
+
+### Fixed
+- Errors raised by the page script were not shown as a notification in the desktop app.
+
 ## [1.0.2] - 2026-12-19
 
 ### Added

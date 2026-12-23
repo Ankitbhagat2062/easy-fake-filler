@@ -6,8 +6,8 @@ Only the latest release receives security fixes.
 
 | Version | Supported |
 |---------|-----------|
-| 1.0.2 (latest) | Yes |
-| 1.0.1 and older | No, please update |
+| 1.0.3 (latest) | Yes |
+| 1.0.2 and older | No, please update |
 
 ## Reporting a vulnerability
 
@@ -27,7 +27,7 @@ For problems that are not security related (wrong answers, a form that does not 
 
 **Your API key**
 - Chrome extension: stored in Chrome's local extension storage for your profile. It is not encrypted; anyone who can read your browser profile on your computer can read it.
-- Windows app: encrypted with Windows (DPAPI, through Electron `safeStorage`) in the app's settings file.
+- Desktop app: encrypted with your system (Windows DPAPI, macOS Keychain, Linux secret service, through Electron `safeStorage`) in the app's settings file. If a Linux system has no keyring, the key is kept unencrypted in that file, which only your user can read.
 - In both cases the key is sent only to the AI provider you picked (Google Gemini, Groq, OpenRouter, or the address you typed for a custom service). Web pages never see it: the requests are made by the extension's background worker or by the app itself.
 
 **What is sent to the AI provider**
@@ -42,11 +42,11 @@ For problems that are not security related (wrong answers, a form that does not 
 
 **Chrome extension** asks for `activeTab`, `scripting` and `storage`, plus access to the three built-in AI provider hosts. Permission for a custom provider address is requested only when you save one. Page scripts are injected only into the tab you act on.
 
-**Windows app**
-- **Local control port.** The app starts your Chrome or Edge with a separate profile and a remote-control port that listens on `127.0.0.1` only (default 9333). While that browser is open, **any program running on your computer can use that port to control the browser**. Do not run untrusted software while it is open, close the browser when you are done, and do not log in to accounts you would not want other local programs to reach. The port can be changed in Settings.
-- **Key listener.** To react to CapsLock (or the key you choose) while you are in the browser, the app listens for keyboard events from Windows. The code only compares each event with the chosen key and ignores everything else; nothing is recorded, stored or sent. The listener is about 50 lines: [`desktop/src/hotkey.js`](desktop/src/hotkey.js).
+**Desktop app (Windows, macOS, Linux)**
+- **Local control port.** The app starts your Chrome, Edge or Chromium with a separate profile and a remote-control port that listens on `127.0.0.1` only (default 9333). While that browser is open, **any program running on your computer can use that port to control the browser**. Do not run untrusted software while it is open, close the browser when you are done, and do not log in to accounts you would not want other local programs to reach. The port can be changed in Settings.
+- **Key listener.** To react to CapsLock (or the key you choose) while you are in the browser, the app listens for keyboard events from the operating system (macOS asks you to allow this under Accessibility and Input Monitoring). The code only compares each event with the chosen key and ignores everything else; nothing is recorded, stored or sent. The listener is about 50 lines: [`desktop/src/hotkey.js`](desktop/src/hotkey.js).
 - **Page helper.** During a fill, the app places a small bridge in the page so the page script can ask for AI answers. It works only with a one-time pass created for that fill, only for answer requests, and is removed when the fill ends, so websites cannot use it to spend your key.
-- **Unsigned program.** The `.exe` is not code-signed, so Windows SmartScreen warns on first run. Each release includes `SHA256SUMS.txt`; compare it with the file you downloaded (`Get-FileHash <file>` in PowerShell). Anyone can also build the app from source, see the README.
+- **Unsigned program.** The downloads are not code-signed, so Windows SmartScreen and macOS Gatekeeper warn on first run (the macOS app is only ad-hoc signed). Each release includes `SHA256SUMS.txt`; compare it with the file you downloaded (`Get-FileHash <file>` in PowerShell). Anyone can also build the app from source, see the README.
 
 ## Known limitations
 

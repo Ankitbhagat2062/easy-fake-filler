@@ -10,7 +10,9 @@
 
 **Why CapsLock?** It is a key almost nobody needs for the fill, and it is easy to reach. You can choose another key in Settings.
 
-**Does it work on Mac or Linux?** The extension works in Chrome anywhere. The desktop app is Windows only for now.
+**Does it work on Mac or Linux?** Yes. The extension works in Chrome anywhere, and since 1.0.3 the desktop app comes for Windows, macOS and Linux. The Mac and Linux apps are new and have had little real-world testing.
+
+**Can I make the popup smaller or turn it off?** Yes: choose a small colour-changing dot or no popup in the settings.
 
 **Does it work in Firefox or Edge?** Not as an extension yet. The Windows app can use Edge.
 

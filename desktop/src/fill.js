@@ -86,24 +86,21 @@ class Filler {
     this.bound.add(page);
   }
 
-  async toast(page, text) {
-    await page
-      .evaluate((message) => {
-        let box = document.getElementById("__easy_fake_filler_toast");
-        if (!box) {
-          box = document.createElement("div");
-          box.id = "__easy_fake_filler_toast";
-          box.style.cssText =
-            "position:fixed;z-index:2147483647;right:16px;bottom:16px;max-width:320px;padding:10px 14px;" +
-            "background:#2d2250;color:#fff;font:14px system-ui,sans-serif;border-radius:10px;" +
-            "box-shadow:0 4px 14px rgba(0,0,0,.3);line-height:1.35;";
-          document.documentElement.appendChild(box);
-        }
-        box.textContent = message;
-        clearTimeout(box.__timer);
-        box.__timer = setTimeout(() => box.remove(), 8000);
-      }, text)
-      .catch(() => {});
+  // Shows a message with the same popup the page script uses, so the "dot" and "none" settings apply.
+  // Returns true if something was shown on the page.
+  async toast(page, text, state) {
+    const style = this.getSettings().popupStyle;
+    if (style === "none") return false;
+    try {
+      await page.evaluate(this.scripts.common);
+      await page.evaluate(
+        `self.__EFF_SETTINGS = Object.assign(self.__EFF_SETTINGS || {}, { popupStyle: ${JSON.stringify(style)} });` +
+          `self.EFF.popup(${JSON.stringify(text)}, ${JSON.stringify(state || "done")}); void 0;`
+      );
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   shim(settings, token) {
@@ -115,7 +112,7 @@ class Filler {
       if (!c.runtime || c.runtime.sendMessage !== send) {
         try { Object.defineProperty(c, "runtime", { value: { sendMessage: send }, configurable: true }); } catch (e) {}
       }
-      window.__EFF_SETTINGS = ${JSON.stringify({ fieldDelayMs: settings.fieldDelayMs })};
+      window.__EFF_SETTINGS = ${JSON.stringify({ fieldDelayMs: settings.fieldDelayMs, popupStyle: settings.popupStyle })};
     })(); void 0;`;
   }
 
@@ -123,7 +120,7 @@ class Filler {
   async aiFill({ strict = true, onClaimed } = {}) {
     if (this.busy) return { handled: true, message: "Still working on the last fill. One moment." };
     const browser = await this.connect();
-    if (!browser) return strict ? { handled: false } : { handled: true, message: "The browser is not open. Right-click the tray icon and choose Open browser." };
+    if (!browser) return strict ? { handled: false } : { handled: true, message: "The browser is not open. Use the tray (menu bar) icon and choose Open browser." };
     const page = await this.pickPage(browser, strict);
     if (!page) return strict ? { handled: false } : { handled: true, message: "I could not find a web page to fill." };
     if (onClaimed) onClaimed(); // tells the hotkey code "this key press is mine, the filling has begun"
@@ -132,24 +129,25 @@ class Filler {
     this.busy = true;
     try {
       if (!s.apiKey) {
-        await this.toast(page, "Easy Fake Filler: no API key yet. Right-click the tray icon, open Settings and paste your key.");
-        return { handled: true, message: "No API key yet. Open Settings and paste your key." };
+        const shown = await this.toast(page, "Easy Fake Filler: no API key yet. Open Settings from the tray icon and paste your key.", "error");
+        return { handled: true, message: "No API key yet. Open Settings and paste your key.", onPage: shown };
       }
       if (s.startDelaySec > 0) {
-        await this.toast(page, "Easy Fake Filler: starting in " + s.startDelaySec + " s...");
+        await this.toast(page, "Easy Fake Filler: starting in " + s.startDelaySec + " s...", "working");
         await sleep(s.startDelaySec * 1000);
       }
       await this.bind(page);
       this.token = crypto.randomBytes(16).toString("hex");
       await page.evaluate(this.shim(s, this.token));
       await page.evaluate(this.scripts.common);
-      const report = await page.evaluate(this.scripts.ai); // the page script shows its own progress box
+      const report = await page.evaluate(this.scripts.ai); // the page script shows its own progress popup
+      if (report && report.ok === false) return { handled: true, report, message: report.error, onPage: s.popupStyle !== "none" };
       return { handled: true, report };
     } catch (error) {
       let message = (error && error.message) || String(error);
       if (/context was destroyed|navigat/i.test(message)) message = "The page changed while I was working. Press the key again.";
-      await this.toast(page, "Easy Fake Filler: " + message);
-      return { handled: true, message };
+      const shown = await this.toast(page, "Easy Fake Filler: " + message, "error");
+      return { handled: true, message, onPage: shown };
     } finally {
       this.busy = false;
       this.token = null; // the pass stops working the moment the fill ends
@@ -159,7 +157,7 @@ class Filler {
 
   async randomFill() {
     const browser = await this.connect();
-    if (!browser) return { handled: true, message: "The browser is not open. Right-click the tray icon and choose Open browser." };
+    if (!browser) return { handled: true, message: "The browser is not open. Use the tray (menu bar) icon and choose Open browser." };
     const page = await this.pickPage(browser, false);
     if (!page) return { handled: true, message: "I could not find a web page to fill." };
     let total = 0;
@@ -170,7 +168,7 @@ class Filler {
         if (typeof n === "number") total += n;
       } catch (e) { /* some frames can't be filled */ }
     }
-    await this.toast(page, total ? "Easy Fake Filler: filled " + total + " fields with random data." : "Easy Fake Filler: I couldn't find any form fields.");
+    await this.toast(page, total ? "Easy Fake Filler: filled " + total + " fields with random data." : "Easy Fake Filler: I couldn't find any form fields.", total ? "done" : "error");
     return { handled: true, report: { ok: true, filled: total, total } };
   }
 

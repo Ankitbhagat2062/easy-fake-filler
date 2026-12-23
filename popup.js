@@ -42,7 +42,7 @@ aiButton.addEventListener("click", async () => {
   }
 
   setBusy(true);
-  message.textContent = "AI is working... (you can close this popup, a box on the page shows progress)";
+  message.textContent = "AI is working... (you can close this popup; progress shows on the page as you chose in the settings)";
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     const results = await chrome.scripting.executeScript({

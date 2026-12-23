@@ -1,7 +1,8 @@
 # dependencies and build output
 node_modules/
 dist/
-desktop/inject/        # copied from the repo root by "npm run sync"
+# copied from the repo root by "npm run sync"
+desktop/inject/
 desktop/assets/icon.png
 
 # secrets and personal data: never commit these

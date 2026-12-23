@@ -17,7 +17,7 @@ Security problems: do not use issues, see [SECURITY.md](SECURITY.md).
 
 **Extension:** open `chrome://extensions`, enable Developer mode, **Load unpacked**, choose the repository folder. After editing a file, press the reload button on the extension card.
 
-**Desktop app** (Windows, Node.js 22+):
+**Desktop app** (Windows, macOS or Linux, Node.js 22+):
 
 ```sh
 cd desktop
@@ -50,6 +50,8 @@ npx electron test/browser-host.js                               # opens practice
 npm test                                                        # fills it with a fake AI and checks the result
 ```
 
+The three popup styles (with a slow fake AI so the dot's colour changes can be watched) are tested by `node test/popup.js` while the test browser is open.
+
 To see exactly what the AI would receive for the merged-question page:
 
 ```sh
@@ -73,5 +75,5 @@ When you fix a form that was answered wrongly, add a small HTML example of it to
 
 1. Set the same version in `manifest.json` and `desktop/package.json` (CI checks they match) and add a section to `CHANGELOG.md`.
 2. Write the release notes in `docs/release-notes/vX.Y.Z.md`.
-3. Push to `main`. The **Release** workflow notices the new notes file, creates the GitHub release `vX.Y.Z` with the extension zip, builds the Windows installer, the portable `.exe` and `SHA256SUMS.txt`, and attaches them. Watch it in the **Actions** tab. Releases that already exist are skipped, so it is safe to run again (**Actions > Release > Run workflow**).
+3. Push to `main`. The **Release** workflow notices the new notes file, creates the GitHub release `vX.Y.Z` with the extension zip, builds the desktop app on Windows, macOS and Linux machines (installer, portable `.exe`, `.dmg`, `.zip`, `.AppImage`, `.deb`) and `SHA256SUMS.txt`, and attaches them. Watch it in the **Actions** tab. Releases that already exist are skipped, so it is safe to run again (**Actions > Release > Run workflow**).
 4. A notes file for an older version can start with `<!-- target: <commit sha> -->` to release that exact commit.

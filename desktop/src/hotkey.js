@@ -1,4 +1,4 @@
-// Listens for one key anywhere in Windows (not just inside this app).
+// Listens for one key anywhere on the computer (not just inside this app).
 "use strict";
 
 let hook = null;
@@ -11,7 +11,9 @@ try {
 }
 
 // The keys offered in Settings. (Names match uiohook-napi.)
-const HOTKEYS = ["CapsLock", "ScrollLock", "Insert", "F8", "F9", "F10", "F12"];
+// Mac keyboards have no ScrollLock/Insert, and CapsLock only reports every other press there.
+const HOTKEYS =
+  process.platform === "darwin" ? ["F8", "F9", "F10", "F12"] : ["CapsLock", "ScrollLock", "Insert", "F8", "F9", "F10", "F12"];
 
 // onPress() must answer quickly with true ("I used this key press") or false ("not for me").
 function createHotkey({ getSettings, onPress }) {
@@ -38,7 +40,12 @@ function createHotkey({ getSettings, onPress }) {
     hook.on("keyup", (e) => {
       if (e.keycode === Keys[getSettings().hotkey]) isDown = false;
     });
-    hook.start();
+    try {
+      hook.start();
+    } catch (error) {
+      loadError = error; // for example macOS has not been given permission yet
+      return false;
+    }
     return true;
   }
 

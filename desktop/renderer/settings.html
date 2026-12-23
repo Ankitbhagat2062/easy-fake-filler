@@ -22,6 +22,10 @@
       .buttons { margin-top: 26px; display: flex; gap: 10px; }
       #status { margin-top: 14px; font-size: 14px; min-height: 20px; white-space: pre-wrap; }
       .ok { color: #137333; } .bad { color: #b3261e; }
+      .preview { position: relative; height: 78px; margin-top: 10px; background: #f1f1f4; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+      .previewInner { position: absolute; right: 14px; bottom: 12px; font-size: 13px; color: #555; }
+      .sampleBox { background: #2d2250; color: #fff; padding: 9px 13px; border-radius: 10px; max-width: 300px; line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+      .sampleDot { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 2px 8px rgba(0,0,0,.45); transition: background-color .5s, transform .3s; margin-left: auto; }
       .box { background: #f4f1ff; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-top: 12px; }
       a { color: #5a3be0; cursor: pointer; text-decoration: underline; }
       details { margin-top: 10px; }
@@ -67,7 +71,7 @@
       <option value="detailed">Detailed (several paragraphs)</option>
     </select>
 
-    <h2>The fill key and timing</h2>
+    <h2>The fill key, timing and popup</h2>
     <div class="two">
       <div>
         <label for="hotkey">Key that starts the AI fill</label>
@@ -81,18 +85,26 @@
     <label for="fieldDelayMs">Pause between fields (milliseconds)</label>
     <input id="fieldDelayMs" type="number" min="0" max="10000" step="100" />
     <p class="help">0 = as fast as possible. Try 600 to watch it fill one field at a time, like a person typing.</p>
+    <label for="popupStyle">Popup on the page while the AI works</label>
+    <select id="popupStyle">
+      <option value="full">Message box (says what the AI is doing)</option>
+      <option value="dot">Small dot (changes colour while it works)</option>
+      <option value="none">No popup</option>
+    </select>
+    <div class="preview"><div id="previewBox" class="previewInner"></div></div>
+    <p class="help" id="popupHelp"></p>
     <label class="check" id="capsRow"><input id="keepCapsOff" type="checkbox" /> Stop CapsLock from really turning on capital letters when I use it as the fill key</label>
     <p class="help">The key only works as the fill button while your cursor is on a web page in the Easy Fake Filler browser. Everywhere else it behaves normally.</p>
-    <p class="help bad" id="hotkeyWarn" hidden>The key listener could not start on this computer, so the key will not work. You can still use the tray menu: "Fill this page with AI now".</p>
+    <p class="help bad" id="hotkeyWarn" hidden>The key listener could not start on this computer, so the key will not work. You can still use the tray (menu bar) icon: "Fill this page with AI now". On a Mac, allow the app under Privacy &amp; Security (Accessibility and Input Monitoring) and restart it.</p>
 
     <h2>The browser</h2>
     <label class="check"><input id="openChromeOnStart" type="checkbox" /> Open the browser when this app starts</label>
-    <label class="check"><input id="autoStart" type="checkbox" /> Start this app when Windows starts</label>
+    <label class="check" id="autoStartRow"><input id="autoStart" type="checkbox" /> <span id="autoStartLabel">Start this app when I log in</span></label>
     <details>
       <summary>Advanced</summary>
       <label for="chromePath">Browser program (leave empty to find Chrome or Edge automatically)</label>
       <div class="row">
-        <input id="chromePath" type="text" placeholder="C:\Program Files\Google\Chrome\Application\chrome.exe" />
+        <input id="chromePath" type="text" placeholder="" />
         <button class="secondary" id="pickBrowser" type="button">Browse...</button>
       </div>
       <p class="help" id="browserFound"></p>
@@ -108,7 +120,7 @@
     <div id="status"></div>
 
     <div class="box">
-      <b>Privacy:</b> your key is saved only on this computer (protected by Windows) and is sent only to the AI company you chose.
+      <b>Privacy:</b> your key is saved only on this computer (protected by your system where possible) and is sent only to the AI company you chose.
       The questions on the page and your "About me" text are sent to that company to get answers. Free plans may use what you send,
       so do not put private information in "About me".
     </div>

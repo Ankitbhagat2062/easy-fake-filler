@@ -2,8 +2,8 @@
 #
 # How it works: every file docs/release-notes/vX.Y.Z.md is one release. When such a file (or this workflow)
 # is pushed to main, any version that has no release yet gets one, with the Chrome extension zip attached.
-# The Windows app (installer, portable .exe, SHA256SUMS.txt) is then built and attached to the release
-# of the version in manifest.json. Releases that already exist are left alone, so re-running is safe.
+# The desktop app is then built on Windows, macOS and Linux machines at the same time and attached to the release
+# of the version in manifest.json, together with SHA256SUMS.txt. Releases that already exist are left alone, so re-running is safe.
 #
 # An older version can be released from an exact commit: start its notes file with
 #   <!-- target: <commit sha> -->
@@ -53,9 +53,25 @@ jobs:
             gh release create "$tag" "$zip" --target "$target" --title "Easy Fake Filler $version" --notes-file "$notes" $latest
           done
 
-  windows-app:
+  desktop-apps:
     needs: releases
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false # if one system fails, the others still finish
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            build: build:win
+            files: "dist/*.exe"
+          - name: macos
+            os: macos-latest
+            build: build:mac
+            files: "dist/*.dmg dist/*.zip"
+          - name: linux
+            os: ubuntu-latest
+            build: build:linux
+            files: "dist/*.AppImage dist/*.deb"
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         working-directory: desktop
@@ -65,23 +81,38 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npm run build -- --publish never
-      - name: Make SHA256SUMS.txt
-        shell: pwsh
-        run: |
-          Get-ChildItem dist -Filter *.exe | ForEach-Object {
-            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$hash  $($_.Name)"
-          } | Out-File -Encoding ascii dist/SHA256SUMS.txt
-          Get-Content dist/SHA256SUMS.txt
+      - name: Build the app (${{ matrix.name }})
+        run: npm run ${{ matrix.build }} -- --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: Easy-Fake-Filler-Windows
+          name: Easy-Fake-Filler-${{ matrix.name }}
           path: |
             desktop/dist/*.exe
-            desktop/dist/SHA256SUMS.txt
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+          if-no-files-found: error
       - name: Attach to the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ needs.releases.outputs.tag }}" dist/*.exe dist/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "${{ needs.releases.outputs.tag }}" ${{ matrix.files }} --clobber --repo "$GITHUB_REPOSITORY"
+
+  checksums:
+    needs: [releases, desktop-apps]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Easy-Fake-Filler-*
+          merge-multiple: true
+          path: files
+      - name: Make SHA256SUMS.txt and attach it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd files
+          sha256sum * | tee SHA256SUMS.txt
+          gh release upload "${{ needs.releases.outputs.tag }}" SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
